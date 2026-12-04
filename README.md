@@ -21,15 +21,23 @@
 
 ## Why Exact Bayesian Gaussian Meta-Regression?
 
-Discrete rare-variant gene-burden tests force hard binary cutoffs on missense pathogenicity scores and pay steep multiple-testing penalties across dozens of allele-frequency and consequence masks. For quantitative traits (e.g., standing height, BMI, lipids, blood biomarkers) analyzed with rank-inverse-normal transformation and whole-genome regression (`regenie`, `SAIGE`, `BOLT-LMM`), single-variant effect estimates $(\hat{\beta}_i, \mathrm{SE}_i)$ are unbiased and Gaussian down to singletons ($\mathrm{MAC} = 1$).
+Discrete rare-variant gene-burden tests force hard binary cutoffs on missense pathogenicity scores and pay steep multiple-testing penalties across dozens of allele-frequency and consequence masks. For quantitative traits (e.g., standing height, BMI, lipids, blood biomarkers) analyzed with rank-inverse-normal transformation and whole-genome regression (`regenie`, `SAIGE`, `BOLT-LMM`), single-variant effect estimates $`(\hat{\beta}_i, \mathrm{SE}_i)`$ are unbiased and Gaussian down to singletons ($`\mathrm{MAC} = 1`$).
 
 `bgmr` exploits this exact conjugacy to deliver **100% analytical, closed-form Bayesian Gaussian meta-regression** across the entire exome in seconds:
 
-- **Zero numerical approximation error:** Evaluates exact closed-form log-marginal likelihoods $\ln p(\mathbf{b}_g \mid M, \bm{\sigma}) - C_g = \frac{1}{2}\mathbf{r}^\top\mathbf{J}^{-1}\mathbf{r} - \frac{1}{2}\ln\det(\mathbf{I}_d + \mathbf{D}_\sigma\mathbf{H}_{\mathrm{lik}}\mathbf{D}_\sigma)$ with zero Laplace approximation or iterative optimization.
-- **Exact block-diagonal orthogonality:** Precision-weighted within-gene covariate centering guarantees exact orthogonality between the baseline gene intercept ($\alpha_g$) and functional severity slopes ($M_1$ pLoF, $M_2$ continuous AlphaMissense, $M_3$ HMM evolutionary constraint).
-- **Length-invariant exome calibration:** Cohort-wide MAD variance inflation ($\lambda_{\mathrm{meta}}$), bulk centering ($\mu_{\mathrm{meta}}$), 2.5%-trimmed Empirical-Bayes null intercept heterogeneity ($\hat{\tau}_0$), and a per-gene MAD safeguard ($\mathrm{MAD}(Z_g) > 1.25$) keep giant coding-gene negative controls strictly null.
-- **Bidirectional polarity & multi-scale effect-size benchmarking:** Cleanly resolves `Increasing (+)` and `Decreasing (−)` loci and ships a dedicated `bgmr rank` engine to benchmark gene-level singleton pLoF, pooled pLoF, high-AlphaMissense ($\mathrm{AM} \ge 0.85$), and single rare coding variants directly against any clinical reference gene (e.g., `ACAN` for height, `PCSK9` for LDL-C, `MC4R` for BMI).
+- **Zero numerical approximation error:** Evaluates exact closed-form Gaussian log-marginal likelihoods across all 7 functional covariate subsets and prior scales with zero Laplace approximation or iterative optimization.
+- **Exact block-diagonal orthogonality:** Precision-weighted within-gene covariate centering ($`\mathbf{1}^\top \mathbf{W}_g \tilde{\mathbf{X}}_g = \mathbf{0}`$) guarantees exact orthogonality between the baseline gene intercept ($`\alpha_g`$) and functional severity slopes ($`M_1`$ pLoF, $`M_2`$ continuous AlphaMissense, $`M_3`$ HMM evolutionary constraint).
+- **Length-invariant exome calibration:** Cohort-wide MAD variance inflation ($`\lambda_{\mathrm{meta}}`$), bulk centering ($`\mu_{\mathrm{meta}}`$), 2.5%-trimmed Empirical-Bayes null intercept heterogeneity ($`\hat{\tau}_0`$), and a per-gene MAD safeguard ($`\mathrm{MAD}(Z_g) > 1.25`$) keep giant coding-gene negative controls strictly null.
+- **Bidirectional polarity & multi-scale effect-size benchmarking:** Cleanly resolves `Increasing (+)` and `Decreasing (−)` loci and ships a dedicated `bgmr rank` engine to benchmark gene-level singleton pLoF, pooled pLoF, high-AlphaMissense ($`\mathrm{AM} \ge 0.85`$), and single rare coding variants directly against any clinical reference gene (e.g., `ACAN` for height, `PCSK9` for LDL-C, `MC4R` for BMI).
 - **Proven at biobank scale:** Applied to 11.92M LD-pruned coding variants in 826,066 discovery exomes (Kosmicki, Ganel et al., *Nature* 2026), rescuing **43 new standing height genes** missed by `GENE_P_NonSyn` (including 23 missed by all 70+ published masks) with 0/11 giant-gene false positives.
+
+```math
+\hat{\beta}_i - \mu_{\mathrm{meta}} \sim \mathcal{N}\!\left(\alpha_g + \tilde{x}_{i,\mathrm{LoF}}\beta_{\mathrm{LoF}} + \tilde{x}_{i,\mathrm{AM}}\beta_{\mathrm{AM}} + \tilde{x}_{i,\mathrm{con}}\beta_{\mathrm{con}},\; w_i^{-1}\right), \qquad w_i = \frac{1}{\lambda_{\mathrm{meta}}\lambda_g\mathrm{SE}_i^2}
+```
+
+```math
+\ln p(\mathbf{b}_g \mid M, \boldsymbol{\sigma}) - C_g = \frac{1}{2}\,\mathbf{r}^\top\mathbf{J}^{-1}\mathbf{r} - \frac{1}{2}\ln\det\!\left(\mathbf{I}_d + \mathbf{D}_\sigma\mathbf{H}_{\mathrm{lik}}\mathbf{D}_\sigma\right)
+```
 
 ---
 
@@ -75,7 +83,7 @@ pip install "bgmr[all] @ git+https://github.com/marivascruz/gaussian-metaregress
 ```
 
 ### 2. Run the 3-Second Synthetic Quantitative Exome Benchmark
-Generates an $N = 500{,}000$ synthetic quantitative exome (10 giant null genes, 1 overdispersed artifact, 5 planted bidirectional 4-axis signals including an `ACAN`-like singleton-vs-pooled splice-dilution benchmark), fits `bgmr`, validates calibration, benchmarks effect sizes, and generates plots:
+Generates an $`N = 500{,}000`$ synthetic quantitative exome (10 giant null genes, 1 overdispersed artifact, 5 planted bidirectional 4-axis signals including an `ACAN`-like singleton-vs-pooled splice-dilution benchmark), fits `bgmr`, validates calibration, benchmarks effect sizes, and generates plots:
 
 ```bash
 bgmr demo --out ./bgmr_demo_out --plot
@@ -144,10 +152,10 @@ print(results_df.head(10)[["gene_name", "log10_BF_joint", "primary_driver", "tra
 |---|:---:|---|---|
 | `gene_name` / `gene_id` | **Yes** | `SYMBOL`, `gene`, `GENE`, `ENSEMBL`, `hgnc_symbol` | Gene symbol and/or Ensembl gene ID |
 | `effect` | **Yes** | `Effect`, `beta`, `BETA`, `b`, `slope`, `est` | Single-variant quantitative effect estimate (SD units) |
-| `se` | **Yes** | `SE`, `stderr`, `StdErr`, `standard_error` | Standard error of `effect` ($> 0$) |
+| `se` | **Yes** | `SE`, `stderr`, `StdErr`, `standard_error` | Standard error of `effect` ($`> 0`$) |
 | `consequence` | Recommended | `Consequence`, `csq`, `CSQ`, `most_severe_consequence` | Sequence Ontology term (`stop_gained`, `frameshift_variant`, `splice_donor_variant`, `splice_acceptor_variant`, `missense_variant`, etc.) |
-| `am_pathogenicity` | Recommended | `AlphaMissense`, `alphamissense`, `am_score`, `AM` | DeepMind AlphaMissense score in $[0, 1]$ |
-| `prob_0` | Optional | `constraint`, `hmm_constraint`, `regional_constraint` | Regional evolutionary constraint probability in $[0, 1]$ |
+| `am_pathogenicity` | Recommended | `AlphaMissense`, `alphamissense`, `am_score`, `AM` | DeepMind AlphaMissense score in $`[0, 1]`$ |
+| `prob_0` | Optional | `constraint`, `hmm_constraint`, `regional_constraint` | Regional evolutionary constraint probability in $`[0, 1]`$ |
 | `aaf`, `mac`, `pval` | Optional | `AAF`, `AF`, `A1FREQ`, `MAC`, `Pval`, `P` | Used for AF/MAC filtering, singleton pLoF benchmarking, and top single-variant rankings |
 | `group` | Optional | `cohort`, `ancestry`, `trait`, `phenotype` | Cohort/trait label calibrated independently |
 | `variant_id` | Optional | `variantID`, `variant`, `Name`, `ID`, `SNP` | Variant identifier (used for `--ld-pairs` LD pruning) |
@@ -158,9 +166,9 @@ print(results_df.head(10)[["gene_name", "log10_BF_joint", "primary_driver", "tra
 
 | Skill | Trigger / Purpose |
 |---|---|
-| **`bgmr-run`** | End-to-end guided analysis: inspects schema, enforces strict coding QC, runs exact conjugate Gaussian BMA, checks calibration, and summarizes bidirectional discoveries with explicit $\log_{10}\mathrm{BF}$ scores. |
+| **`bgmr-run`** | End-to-end guided analysis: inspects schema, enforces strict coding QC, runs exact conjugate Gaussian BMA, checks calibration, and summarizes bidirectional discoveries with explicit $`\log_{10}\mathrm{BF}`$ scores. |
 | **`bgmr-audit`** | Variant-level dose-response forensics & multi-scale effect-size benchmarking (`bgmr rank`) comparing singleton pLoF, pooled pLoF, `AM >= 0.85` missense, and single rare variants against any reference gene (e.g., `ACAN`, `PCSK9`). |
-| **`bgmr-validate`** | Calibration & robustness audit: verifies negative null median $\log_{10}\mathrm{BF}_{\mathrm{joint}}$, giant-gene length invariance ($n_g \ge 1{,}500$), and ultra-rare (`AAF <= 1e-4`) / tight-prior (`{0.10, 0.25, 0.50}`) stability. |
+| **`bgmr-validate`** | Calibration & robustness audit: verifies negative null median $`\log_{10}\mathrm{BF}_{\mathrm{joint}}`$, giant-gene length invariance ($`n_g \ge 1{,}500`$), and ultra-rare (`AAF <= 1e-4`) / tight-prior ($`\{0.10, 0.25, 0.50\}`$) stability. |
 
 ---
 
@@ -172,7 +180,7 @@ pytest
 ```
 
 The test suite (`tests/test_bgmr.py`) mathematically verifies:
-1. Exact agreement (to $< 10^{-10}$ machine precision) between `fit_gaussian_exact` and the exact multivariate normal marginal likelihood (`scipy.stats.multivariate_normal.logpdf`).
+1. Exact agreement (to $`< 10^{-10}`$ machine precision) between `fit_gaussian_exact` and the exact multivariate normal marginal likelihood (`scipy.stats.multivariate_normal.logpdf`).
 2. Exact block-diagonal orthogonality under precision-weighted within-gene covariate centering.
 3. Strict QC exclusion of `synonymous_variant`, `splice_region_variant`, and `IGLL5`, plus MAC-ordered greedy within-gene LD pruning.
 4. End-to-end calibration (negative null median, 0 giant-gene false positives, per-gene MAD safeguard neutralization of overdispersed artifacts, exact recovery of all 5 planted bidirectional 4-axis signals, and benchmark dilution detection).
