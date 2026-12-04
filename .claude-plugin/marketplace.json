@@ -1,0 +1,24 @@
+{
+  "name": "gaussian-metaregression",
+  "owner": {
+    "name": "Manuel A. Rivas (Rivas Lab, Stanford University)",
+    "email": "mrivas@stanford.edu"
+  },
+  "metadata": {
+    "description": "Rivas Lab Claude Code plugin for Exact Closed-Form Bayesian Gaussian Meta-Regression (bgmr) on rare-variant quantitative-trait sequencing summary statistics.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "bgmr",
+      "description": "Run exact closed-form Bayesian Gaussian Meta-Regression, bidirectional 4-axis forensic audits, effect-size benchmarking against reference genes (e.g. ACAN, PCSK9), and giant-gene null calibration on quantitative WES/WGS summary statistics.",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./skills/bgmr-run",
+        "./skills/bgmr-audit",
+        "./skills/bgmr-validate"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "bgmr",
+  "version": "1.0.0",
+  "description": "Exact Closed-Form Bayesian Gaussian Meta-Regression (bgmr) for rare-variant quantitative-trait exome and genome sequencing summary statistics — end-to-end discovery, effect-size benchmarking, variant dose-response auditing, and giant-gene calibration skills.",
+  "author": {
+    "name": "Manuel A. Rivas",
+    "email": "mrivas@stanford.edu"
+  },
+  "homepage": "https://github.com/marivascruz/gaussian-metaregression",
+  "repository": "https://github.com/marivascruz/gaussian-metaregression",
+  "license": "MIT",
+  "keywords": [
+    "genomics",
+    "exome-sequencing",
+    "rare-variants",
+    "quantitative-traits",
+    "bayesian-statistics",
+    "gaussian-meta-regression",
+    "alphamissense"
+  ]
+}

@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bgmr"
+version = "1.0.0"
+description = "Exact Closed-Form Bayesian Gaussian Meta-Regression for Rare-Variant Quantitative-Trait Exome & Genome Sequencing Summary Statistics"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+  {name = "Manuel A. Rivas", email = "mrivas@stanford.edu"}
+]
+keywords = [
+  "genomics",
+  "exome-sequencing",
+  "rare-variants",
+  "quantitative-traits",
+  "bayesian-statistics",
+  "gaussian-meta-regression",
+  "alphamissense",
+  "claude-skills",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "numpy>=1.23",
+  "scipy>=1.10",
+  "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=12.0"]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=7.4", "pyarrow>=12.0", "matplotlib>=3.7"]
+all = ["pyarrow>=12.0", "matplotlib>=3.7", "pytest>=7.4"]
+
+[project.scripts]
+bgmr = "bgmr.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/marivascruz/gaussian-metaregression"
+Repository = "https://github.com/marivascruz/gaussian-metaregression"
+Issues = "https://github.com/marivascruz/gaussian-metaregression/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
